@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bunnylol</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0f;
+    --surface: #18181b;
+    --border: #2a2a2e;
+    --text: #e8e8e6;
+    --muted: #6b6b72;
+    --accent: #d4f060;
+    --accent-dim: rgba(212,240,96,0.08);
+    --accent-border: rgba(212,240,96,0.25);
+    --font: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 60px 24px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .tagline {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .search-wrap {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  #q {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-family: var(--font);
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #q:focus { border-color: var(--accent); }
+  #q::placeholder { color: var(--muted); }
+
+  #preview {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 4px;
+    min-height: 20px;
+    margin-bottom: 48px;
+    max-width: 640px;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #preview.match { color: var(--accent); }
+
+  .section-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+    user-select: none;
+  }
+
+  .card:hover { border-color: #444; background: #1f1f23; }
+  .card.active { border-color: var(--accent-border); background: var(--accent-dim); }
+
+  .card-key {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-ex {
+    font-size: 10px;
+    color: #3d3d44;
+    margin-top: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .add-section {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .add-row input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.12s;
+  }
+
+  .add-row input:focus { border-color: var(--accent); }
+  .add-row input::placeholder { color: var(--muted); }
+
+  #add-key { width: 90px; }
+  #add-url { flex: 1; min-width: 200px; }
+  #add-desc { width: 140px; }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .setup {
+    margin-top: 48px;
+    width: 100%;
+    max-width: 640px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px;
+  }
+
+  .setup-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .setup p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .setup code {
+    background: #222226;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  #setup-url {
+    display: block;
+    font-size: 11px;
+    color: #444;
+    margin-top: 8px;
+    word-break: break-all;
+  }
+
+  .del {
+    float: right;
+    font-size: 10px;
+    color: #333;
+    cursor: pointer;
+    padding: 2px 4px;
+    transition: color 0.1s;
+  }
+  .del:hover { color: #e05555; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">bunnylol</div>
+  <div class="tagline">smart bookmarks for your address bar</div>
+</header>
+
+<div class="search-wrap">
+  <input id="q" type="text" placeholder="g hello world" autocomplete="off" spellcheck="false" autofocus />
+</div>
+<div id="preview">type a command and press enter</div>
+
+<div class="section-title">commands</div>
+<div class="grid" id="grid"></div>
+
+<div class="add-section">
+  <div class="section-title">add command</div>
+  <div class="add-row">
+    <input id="add-key" placeholder="shortcut" />
+    <input id="add-url" placeholder="https://example.com/search?q={q}" />
+    <input id="add-desc" placeholder="description" />
+    <button class="btn" onclick="addCmd()">+ add</button>
+  </div>
+</div>
+
+<div class="setup">
+  <div class="setup-title">address bar setup</div>
+  <p>
+    In Chrome: <code>chrome://settings/searchEngines</code> → Site search → Add<br>
+    Set shortcut to <code>b</code> and URL to:<br>
+    <span id="setup-url">https://your-github-username.github.io/bunnylol/?q=%s</span>
+  </p>
+  <p style="margin-top:10px;">Then type <code>b</code> + space in your address bar to activate.</p>
+</div>
+
+<script>
+const DEFAULTS = [
+  { key:'g',      url:'https://www.google.com/search?q={q}',                    desc:'Google',           ex:'g weather' },
+  { key:'yt',     url:'https://www.youtube.com/results?search_query={q}',       desc:'YouTube',          ex:'yt lo-fi' },
+  { key:'maps',   url:'https://www.google.com/maps/search/{q}',                 desc:'Google Maps',      ex:'maps pizza' },
+  { key:'amz',    url:'https://www.amazon.com/s?k={q}',                         desc:'Amazon',           ex:'amz keyboard' },
+  { key:'wiki',   url:'https://en.wikipedia.org/wiki/Special:Search?search={q}',desc:'Wikipedia',        ex:'wiki newton' },
+  { key:'notion', url:'https://www.notion.so/search?q={q}',                     desc:'Notion search',    ex:'notion meeting' },
+  { key:'slack',  url:'https://app.slack.com',                                  desc:'Slack',            ex:'slack' },
+  { key:'linear', url:'https://linear.app/search?q={q}',                        desc:'Linear issues',    ex:'linear bug' },
+  { key:'gcal',   url:'https://calendar.google.com',                            desc:'Google Calendar',  ex:'gcal' },
+  { key:'gmail',  url:'https://mail.google.com/mail/u/0/#search/{q}',           desc:'Gmail search',     ex:'gmail invoice' },
+  { key:'drive',  url:'https://drive.google.com/drive/search?q={q}',            desc:'Google Drive',     ex:'drive Q3' },
+  { key:'meet',   url:'https://meet.google.com',                                desc:'Google Meet',      ex:'meet' },
+];
+
+let cmds = [];
+
+function load() {
+  try {
+    const s = localStorage.getItem('bl-cmds');
+    cmds = s ? JSON.parse(s) : [...DEFAULTS];
+  } catch(e) { cmds = [...DEFAULTS]; }
+}
+
+function persist() {
+  try { localStorage.setItem('bl-cmds', JSON.stringify(cmds)); } catch(e) {}
+}
+
+function render(active) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  cmds.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'card' + (c.key === active ? ' active' : '');
+    d.innerHTML = `<span class="del" title="remove" onclick="event.stopPropagation();delCmd(${i})">✕</span><div class="card-key">${c.key}</div><div class="card-desc">${c.desc}</div>${c.ex ? `<div class="card-ex">${c.ex}</div>` : ''}`;
+    d.onclick = () => {
+      const inp = document.getElementById('q');
+      inp.value = c.ex || c.key + ' ';
+      inp.focus();
+      updatePreview();
+    };
+    grid.appendChild(d);
+  });
+}
+
+function parse(val) {
+  const parts = val.trim().split(/\s+/);
+  return { key: parts[0].toLowerCase(), query: parts.slice(1).join(' ') };
+}
+
+function resolve(val) {
+  const { key, query } = parse(val);
+  const cmd = cmds.find(c => c.key === key);
+  if (cmd) return { url: cmd.url.replace('{q}', encodeURIComponent(query)), key };
+  return { url: 'https://www.google.com/search?q=' + encodeURIComponent(val.trim()), key: null };
+}
+
+function updatePreview() {
+  const val = document.getElementById('q').value;
+  const prev = document.getElementById('preview');
+  if (!val.trim()) { prev.textContent = 'type a command and press enter'; prev.className = ''; render(null); return; }
+  const { url, key } = resolve(val);
+  prev.textContent = '→ ' + url;
+  prev.className = key ? 'match' : '';
+  render(key);
+}
+
+function go() {
+  const val = document.getElementById('q').value;
+  if (!val.trim()) return;
+  const { url } = resolve(val);
+  window.location.href = url;
+}
+
+function addCmd() {
+  const key = document.getElementById('add-key').value.trim().toLowerCase();
+  const url = document.getElementById('add-url').value.trim();
+  const desc = document.getElementById('add-desc').value.trim() || key;
+  if (!key || !url) return;
+  cmds = cmds.filter(c => c.key !== key);
+  cmds.unshift({ key, url, desc });
+  persist();
+  render(key);
+  ['add-key','add-url','add-desc'].forEach(id => document.getElementById(id).value = '');
+}
+
+function delCmd(i) {
+  cmds.splice(i, 1);
+  persist();
+  render(null);
+}
+
+document.getElementById('q').addEventListener('input', updatePreview);
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+
+// set setup URL
+const base = window.location.href.split('?')[0];
+document.getElementById('setup-url').textContent = base + '?q=%s';
+
+// handle incoming ?q= from Chrome
+const qs = new URLSearchParams(window.location.search).get('q');
+if (qs) {
+  document.getElementById('q').value = qs;
+  go();
+}
+
+load();
+render(null);
+</script>
+</body>
+</html>
